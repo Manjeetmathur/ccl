@@ -6,6 +6,11 @@ export const metadata: Metadata = {
   title: "Central Coalfields Limited | A Miniratna Company",
   description:
     "Official Website of Central Coalfields Limited (CCL), a subsidiary of Coal India Limited committed to energy security, sustainable development and nation building.",
+  icons: {
+    icon: "/ccl-assets/ccl/assets/images/ccl-logo.png",
+    shortcut: "/ccl-assets/ccl/assets/images/ccl-logo.png",
+    apple: "/ccl-assets/ccl/assets/images/ccl-logo.png",
+  },
 };
 
 export default function RootLayout({
@@ -16,6 +21,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        <link
+          rel="icon"
+          type="image/png"
+          href="/ccl-assets/ccl/assets/images/ccl-logo.png"
+        />
         <link
           rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
