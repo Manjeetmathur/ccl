@@ -1,0 +1,33 @@
+/* Optional decorative image layer. Original card styling remains in ccl.css. */
+.ccl-home-areas .home-area-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background-color: #fff;
+}
+.ccl-home-areas .home-area-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    background-image: var(--area-card-image, url('../images/areas/coal-mine-dozer-dumper-v1.jpg'));
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    opacity: 1;
+}
+.ccl-home-areas .home-area-card h3 {
+    font-size: 1.125rem !important;
+    color: #fff;
+    width: 100%;
+    padding: .45rem .6rem;
+    border-radius: 6px;
+    background: rgba(7, 35, 27, .5);
+    text-shadow: 0 1px 4px rgba(0,0,0,.95), 0 2px 8px rgba(0,0,0,.65);
+}
+.ccl-home-areas .home-area-card .home-area-link {
+    color: #fff;
+    text-shadow: 0 1px 4px rgba(0,0,0,.95), 0 2px 8px rgba(0,0,0,.65);
+}
