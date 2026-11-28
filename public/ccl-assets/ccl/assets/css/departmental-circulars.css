@@ -1,0 +1,16 @@
+.departmental-circulars-page { background: var(--ccl-light); }
+.circular-filters { display: grid; grid-template-columns: minmax(200px, 1fr) minmax(220px, 2fr) auto auto; gap: 16px; align-items: end; padding: 20px; margin: 0 0 20px; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); }
+.circular-filters label { display: block; margin-bottom: 6px; color: var(--ccl-text); }
+.circular-filters .btn { min-height: 40px; white-space: nowrap; }
+.circular-result-count { color: var(--ccl-muted); }
+.circular-table-wrap { border: 1px solid var(--border); border-radius: var(--radius); background: #fff; }
+.circular-table { margin: 0; min-width: 700px; }
+.circular-table th { background: #125339; color: #fff; font-weight: 600; }
+.circular-table th, .circular-table td { padding: 14px 16px; vertical-align: top; }
+.circular-table tbody tr:nth-child(even) td { background: #f3f7f4; }
+.circular-table td:nth-child(3) { width: 50%; overflow-wrap: anywhere; }
+.circular-date, .circular-view { white-space: nowrap; }
+.circular-view { color: #125339; }
+.circular-view:hover { text-decoration: underline; }
+@media (max-width: 991px) { .circular-filters { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 575px) { .circular-filters { grid-template-columns: 1fr; padding: 16px; gap: 12px; } }

@@ -1,0 +1,19 @@
+.land-acquisition-page { padding: 22px 0 34px; background: #f4f7f5; }
+.land-acquisition-panel { padding: 22px; border: 1px solid #dce5df; border-radius: 12px; background: #fff; }
+.land-acquisition-heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.land-acquisition-heading h2 { margin: 0 0 6px; color: #125339; font-size: 1.25rem; line-height: 1.5; }
+.land-acquisition-heading p { margin: 0; font-size: .875rem; color: #65756a; }
+.land-acquisition-date { padding: 7px 12px; border: 1px solid #dce5df; border-radius: 7px; color: #125339; background: #edf5ef; font-size: .875rem; white-space: nowrap; }
+.land-acquisition-table-wrap { overflow-x: auto; border: 1px solid #dce5df; border-radius: 8px; }
+.land-acquisition-table { width: 100%; border-collapse: collapse; background: #fff; }
+.land-acquisition-table th,.land-acquisition-table td { padding: 15px 18px; border-bottom: 1px solid #e1e9e4; text-align: left; font-size: .9375rem; line-height: 1.6; }
+.land-acquisition-table thead { background: linear-gradient(135deg,var(--ccl-primary-dark),var(--ccl-green)); color: #fff; }
+.land-acquisition-table thead th { color: inherit; font-weight: 600; }
+.land-acquisition-table tbody th { font-weight: 400; color: #344b3e; }
+.land-acquisition-table tbody tr:nth-child(even) { background: #f5f8f6; }
+.land-acquisition-table tbody tr:last-child>* { border-bottom: 0; }
+.land-acquisition-table .land-value { text-align: right; width: 30%; min-width: 135px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.land-acquisition-notes { margin-top: 18px; padding: 15px 18px; border-left: 3px solid #c49d49; background: #fcfaf4; border-radius: 6px; }
+.land-acquisition-notes h3 { margin: 0 0 8px; font-size: .9375rem; color: #344b3e; }
+.land-acquisition-notes ul { margin: 0; padding-left: 18px; display: grid; gap: 7px; font-size: .875rem; color: #59685f; line-height: 1.65; }
+@media(max-width:575px) { .land-acquisition-panel { padding: 14px; } .land-acquisition-table th,.land-acquisition-table td { padding: 12px; font-size: .875rem; } }

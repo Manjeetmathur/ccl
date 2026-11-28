@@ -116,7 +116,113 @@ export default function CclInteractiveShell({
       };
     });
 
-    // 4. Intercept internal navigation & language switchers
+    // 4. Dynamic Notices & Result Publish integration (keeps all static notices intact)
+    let cancelled = false;
+    const isNoticesPage = Boolean(root.querySelector(".cn-page .cn-table tbody"));
+    const noticesHeaderLink = root.querySelector<HTMLElement>(
+      '.information-section a[href="/page/infodesk/notices"]'
+    );
+    const homeNoticesTrack =
+      noticesHeaderLink
+        ?.closest(".info-card, .info-box, .card, div[class*='col']")
+        ?.querySelector<HTMLElement>(".info-ticker-track") || null;
+
+    if (isNoticesPage) {
+      const filterGrid = root.querySelector<HTMLElement>(".cn-categories, .cn-filter-grid");
+      if (filterGrid && !filterGrid.querySelector("[data-result-publish-card]")) {
+        const card = document.createElement("a");
+        card.href = "/results";
+        card.className = filterGrid.children[0]?.className || "cn-category-card";
+        card.setAttribute("data-result-publish-card", "true");
+        card.innerHTML = `<span class="cn-cat-icon"><i class="fa fa-trophy"></i></span><span>Result Publish</span>`;
+        filterGrid.prepend(card);
+      }
+    }
+
+    if (isNoticesPage || homeNoticesTrack) {
+      fetch("/api/notices")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (cancelled || !data || !Array.isArray(data.notices) || data.notices.length === 0) return;
+          const dynamicNotices = data.notices as Array<{
+            id: number;
+            title: string;
+            category: string;
+            notice_date: string;
+            reference_no?: string;
+          }>;
+
+          if (isNoticesPage) {
+            const tbody = root.querySelector<HTMLElement>(".cn-page .cn-table tbody");
+            if (tbody && !tbody.dataset.dynamicInjected) {
+              tbody.dataset.dynamicInjected = "1";
+              const esc = (s: string) =>
+                s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+              // Prepend dynamic rows using the exact same markup/classes as static rows
+              const dynamicRowsHtml = dynamicNotices
+                .map(
+                  (n, idx) => `
+                  <tr data-dynamic-notice="true" data-notice-category="${esc(n.category)}">
+                    <td class="cn-sl-cell"><span class="cn-sl-number">${idx + 1}</span></td>
+                    <td class="cn-date-cell">
+                      <span class="cn-date-icon"><i class="fa fa-calendar-o"></i></span>
+                      <span class="cn-date-text">${esc(n.notice_date)}</span>
+                    </td>
+                    <td class="cn-subject-cell">
+                      <div class="cn-subject-content">
+                        <span class="cn-document-icon"><i class="fa fa-file-text-o"></i></span>
+                        <span class="cn-subject-text">${esc(n.title)}</span>
+                      </div>
+                    </td>
+                    <td class="cn-file-cell">
+                      <a href="/api/notices/${n.id}/pdf" target="_blank" rel="noopener noreferrer" class="cn-view-button">
+                        <i class="fa fa-file-pdf-o"></i> View Document
+                      </a>
+                    </td>
+                  </tr>`
+                )
+                .join("");
+
+              tbody.insertAdjacentHTML("afterbegin", dynamicRowsHtml);
+
+              // Re-number all Sl No cells sequentially (1, 2, 3...)
+              tbody.querySelectorAll<HTMLElement>(".cn-sl-number").forEach((el, i) => {
+                el.textContent = String(i + 1);
+              });
+
+              // Update Total Records counter if present
+              const statNum = root.querySelector<HTMLElement>(".cn-stat-number, .cn-total-count");
+              if (statNum) {
+                const baseCount = parseInt(statNum.textContent?.replace(/\D/g, "") || "0", 10);
+                if (baseCount > 0) statNum.textContent = String(baseCount + dynamicNotices.length);
+              }
+            }
+          }
+
+          if (homeNoticesTrack && !homeNoticesTrack.dataset.dynamicInjected) {
+            homeNoticesTrack.dataset.dynamicInjected = "1";
+            const esc = (s: string) =>
+              s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+            const itemsHtml = dynamicNotices
+              .slice(0, 6)
+              .map(
+                (n) => `
+                <div class="info-item" data-dynamic-notice="true">
+                  <span class="notice-badge">NEW</span>
+                  <a href="/api/notices/${n.id}/pdf" target="_blank" rel="noopener noreferrer">
+                    ${esc(n.title)}
+                  </a>
+                </div>`
+              )
+              .join("");
+            homeNoticesTrack.insertAdjacentHTML("afterbegin", itemsHtml);
+          }
+        })
+        .catch(() => {});
+    }
+
+    // 5. Intercept internal navigation & language switchers
     const onClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       const anchor = target?.closest("a");
@@ -145,7 +251,7 @@ export default function CclInteractiveShell({
         return;
       }
 
-      if (href.startsWith("/page/") || href === "/") {
+      if (href.startsWith("/page/") || href === "/" || href === "/results" || href === "/admin") {
         e.preventDefault();
         router.push(href);
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -155,6 +261,7 @@ export default function CclInteractiveShell({
     root.addEventListener("click", onClick);
 
     return () => {
+      cancelled = true;
       if (sliderTimer) clearInterval(sliderTimer);
       root.removeEventListener("click", onClick);
     };

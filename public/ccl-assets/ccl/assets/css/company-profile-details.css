@@ -1,0 +1,13 @@
+.company-profile-page [data-profile-panel][hidden] { display: none !important; }
+.company-profile-page [data-profile-panel] { scroll-margin-top: 160px; }
+.company-profile-page .profile-detail-link { display: block; color: inherit; text-decoration: none; }
+.company-profile-page .profile-detail-link:hover,.company-profile-page .profile-detail-link.is-selected { border-color: var(--ccl-green); }
+.company-profile-page .profile-detail-link:focus-visible { outline: 3px solid var(--ccl-gold); outline-offset: 3px; }
+.company-profile-page .company-fact-card.profile-detail-link { display: flex; flex-direction: column; align-items: stretch; }
+.company-profile-page .company-fact-card.profile-detail-link p { margin-bottom: 14px; }
+.company-profile-page .profile-detail-cta { display: inline-flex; align-items: center; align-self: flex-start; min-height: 38px; margin-top: auto; padding: 8px 12px; border-radius: 6px; background: var(--ccl-green); color: #fff; font-size: .8125rem; line-height: 1.5; font-weight: 600; }
+.company-profile-page .profile-detail-link:hover .profile-detail-cta { background: var(--ccl-primary-dark); }
+.company-profile-page .profile-healthcare-content>.container { width: 100%; max-width: none; padding: 0; }
+.company-profile-page .profile-healthcare-content .healthcare-layout { margin: 20px 0 26px; }
+.company-profile-page .profile-healthcare-content .achievements-section { margin: 28px 0; }
+.company-profile-page .profile-healthcare-content .healthcare-header { margin-bottom: 20px; }

@@ -9,6 +9,9 @@ interface PageEntry {
   status: number | string;
   title?: string;
   h1?: string;
+  mainClass?: string;
+  inlineStyles?: string;
+  extraStylesheets?: string[];
   html: string;
 }
 
@@ -64,7 +67,14 @@ export default async function InternalPage({
     hi: { headerHtml: string; mainHtml: string; footerHtml: string };
   };
 
-  const mainContent = `<main id="main-content" class="ccl-internal-main">${entry.html}</main>`;
+  const mainClass = entry.mainClass ? entry.mainClass : "ccl-internal-main";
+  const styleTag = entry.inlineStyles
+    ? `<style data-ccl-page-style="true">${entry.inlineStyles}</style>`
+    : "";
+  const linkTags = (entry.extraStylesheets || [])
+    .map((href) => `<link rel="stylesheet" href="${href}" />`)
+    .join("");
+  const mainContent = `${linkTags}${styleTag}<main id="main-content" class="${mainClass}">${entry.html}</main>`;
 
   return (
     <CclInteractiveShell

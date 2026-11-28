@@ -1,0 +1,13 @@
+/* Compact the document content while keeping the shared page header. */
+.seniority-page { padding: 18px 0 30px; }
+.seniority-page .seniority-section { margin-bottom: 22px; }
+.seniority-page .seniority-section-heading { gap: 12px; margin-bottom: 10px; padding-bottom: 8px; }
+.seniority-page .seniority-section-heading h2 { font-size: 1.25rem !important; }
+.seniority-page .seniority-toolbar { gap: 12px; margin-bottom: 10px; }
+.seniority-page .seniority-search input { padding: 8px 12px 8px 36px; font-size: .75rem; }
+.seniority-page .seniority-list { gap: 8px; }
+.seniority-page .seniority-card { gap: 9px; padding: 10px 12px; }
+.seniority-page .seniority-card-content h3 { font-size: .78rem !important; line-height: 1.45 !important; }
+.seniority-page .seniority-document-icon { flex-basis: 30px; width: 30px; height: 34px; font-size: 17px; }
+.seniority-page .seniority-number { flex-basis: 25px; width: 25px; height: 25px; font-size: 11px; }
+.seniority-page .seniority-download { padding: 6px 8px; gap: 5px; font-size: .6875rem; }

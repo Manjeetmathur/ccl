@@ -1,0 +1,13 @@
+.land-revenue-page .land-navigation-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.land-revenue-page .land-navigation-grid .policy-document-row { grid-template-columns: 38px minmax(0,1fr) auto; gap: 12px; }
+.land-back { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px; color: #125339; text-decoration: none; }
+.land-search { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 16px; margin-bottom: 16px; background: #fff; border: 1px solid #dce5df; border-radius: 10px; }
+.land-search label { margin: 0; font-size: .9375rem; }
+.land-search input[type=search] { flex: 1 1 200px; min-width: 0; min-height: 40px; padding: 8px 12px; border: 1px solid #bacabd; border-radius: 7px; }
+.land-document-meta { margin-top: 5px; font-size: .8125rem; color: #627268; }
+.land-document-meta span { margin-left: 16px; }
+.land-pagination { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 20px; }
+.land-pagination a { display: grid; place-items: center; min-width: 38px; height: 38px; padding: 5px; border: 1px solid #dce5df; border-radius: 6px; color: #125339; background: #fff; text-decoration: none; }
+.land-pagination a[aria-current] { background: #125339; color: #fff; }
+@media(max-width:767px) { .land-revenue-page .land-navigation-grid { grid-template-columns: minmax(0,1fr); } }
+@media(max-width:575px) { .land-revenue-page .land-navigation-grid .policy-document-row { grid-template-columns: 34px minmax(0,1fr); } }

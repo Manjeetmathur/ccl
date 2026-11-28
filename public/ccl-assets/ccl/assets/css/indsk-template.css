@@ -1,0 +1,72 @@
+/* Shared CCL styling for the legacy Information Desk pages. */
+.indsk-site {
+  color: var(--ccl-text, #26364d);
+  background: var(--ccl-light, #f5fafe);
+}
+
+.indsk-site .page-content {
+  min-height: 40vh;
+  padding-bottom: 1.5rem;
+  background: var(--ccl-light, #f5fafe);
+}
+
+.indsk-site .content-area {
+  padding: 1.1rem 0 1.75rem;
+  background: transparent;
+}
+
+.indsk-site .breadcrumb-row {
+  margin: 0;
+  padding: .7rem 0;
+  border-bottom: 1px solid var(--border, #d9e5ef);
+  background: #fff;
+}
+
+.indsk-site .breadcrumb-row .container { max-width: 1200px; }
+
+.indsk-site #main-content,
+.indsk-site #content,
+.indsk-site .blog-post,
+.indsk-site .table-responsive,
+.indsk-site .content-area > .container > table {
+  color: inherit;
+}
+
+.indsk-site #content,
+.indsk-site .blog-post,
+.indsk-site .content-area > .container > table {
+  border: 1px solid var(--border, #d9e5ef);
+  border-radius: var(--radius, 8px);
+  background: #fff;
+  box-shadow: var(--shadow-sm, 0 5px 20px rgba(18, 102, 83, .07));
+}
+
+.indsk-site .table-responsive { max-width: 100%; }
+.indsk-site table { max-width: 100%; border-color: var(--border, #d9e5ef) !important; }
+.indsk-site th { background: var(--ccl-primary-dark, #17356f); color: #fff; }
+.indsk-site h1,
+.indsk-site h2,
+.indsk-site h3 { color: var(--ccl-primary-dark, #17356f); }
+.indsk-site h1 { font-size: clamp(1.4rem, 2.6vw, 2rem); font-weight: 700; }
+.indsk-site a { color: var(--ccl-primary-dark, #17356f); }
+.indsk-site a:hover { color: var(--ccl-primary, #126653); }
+.indsk-site img,
+.indsk-site iframe { max-width: 100%; }
+.indsk-site input:focus-visible,
+.indsk-site button:focus-visible,
+.indsk-site select:focus-visible,
+.indsk-site textarea:focus-visible,
+.indsk-site a:focus-visible { outline: 3px solid var(--ccl-gold, #f0c96a); outline-offset: 2px; }
+.indsk-site .ccl-footer { margin-top: 0; }
+
+/* A few older pages carry their own duplicate, unavailable site shell. */
+.indsk-site #main > .header,
+.indsk-site #main > .mnu,
+.indsk-site #main > .footer,
+.indsk-site #main > .foter { display: none !important; }
+
+@media (max-width: 767.98px) {
+  .indsk-site .page-content { padding-bottom: 1rem; }
+  .indsk-site .content-area { padding: .75rem 0 1.25rem; }
+  .indsk-site .table-responsive { font-size: .9rem; }
+}

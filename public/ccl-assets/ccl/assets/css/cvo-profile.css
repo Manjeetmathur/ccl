@@ -1,0 +1,11 @@
+.cvo-profile-page { padding: 22px 0 34px; background: #f4f7f5; }
+.cvo-profile-layout { display: grid; grid-template-columns: 230px minmax(0,1fr); gap: 26px; padding: 22px; border: 1px solid #dce5df; border-radius: 12px; background: #fff; box-shadow: 0 3px 14px rgba(18,51,40,.04); align-items: start; }
+.cvo-profile-identity { overflow: hidden; border: 1px solid #d9e4dd; border-radius: 9px; background: #f3f7f4; }
+.cvo-profile-identity > img { display: block; width: 100%; height: auto; max-height: 265px; object-fit: contain; background: #fff; }
+.cvo-profile-name { padding: 14px 12px; text-align: center; border-top: 3px solid #c49d49; }
+.cvo-profile-name h2 { margin: 0 0 5px; color: #125339; font-size: 1.125rem !important; line-height: 1.4; }
+.cvo-profile-name p { margin: 0; color: #536b5d; font-size: .875rem; line-height: 1.5; }
+.cvo-profile-biography p { margin: 0 0 16px; color: #34463c; font-size: .9375rem; line-height: 1.8; overflow-wrap: anywhere; }
+.cvo-profile-biography p:first-child { padding-bottom: 16px; border-bottom: 1px solid #e3eae5; }
+.cvo-profile-biography p:last-child { margin-bottom: 0; }
+@media(max-width:767px) { .cvo-profile-layout { grid-template-columns: 1fr; gap: 18px; padding: 16px; } .cvo-profile-identity { width: min(100%,250px); margin: 0 auto; } .cvo-profile-biography p { font-size: .9rem; line-height: 1.75; } }

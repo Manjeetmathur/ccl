@@ -1,0 +1,11 @@
+.policy-page { padding: 22px 0 34px; background: #f4f7f5; }
+.policy-document-list { display: grid; gap: 10px; margin: 0; padding: 18px; border: 1px solid #dce5df; border-radius: 12px; background: #fff; list-style: none; }
+.policy-document-row { display: grid; grid-template-columns: 42px minmax(0,1fr) auto; align-items: center; gap: 15px; padding: 14px 16px; border: 1px solid #dce5df; border-radius: 9px; background: #fff; transition: border-color .18s, box-shadow .18s; }
+.policy-document-row:hover, .policy-document-row:focus-within { border-color: #95b8a3; box-shadow: 0 3px 12px rgba(18,83,57,.07); }
+.policy-document-icon { display: grid; place-items: center; width: 42px; height: 46px; border-radius: 9px; background: #edf5ef; color: #176b4d; font-size: 23px; }
+.policy-document-title { color: #244d3a; font-size: .9375rem; line-height: 1.6; font-weight: 400; text-decoration: none; overflow-wrap: anywhere; }
+.policy-document-title:hover { color: #125339; text-decoration: underline; }
+.policy-document-open { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 38px; padding: 7px 14px; border: 1px solid #125339; border-radius: 7px; background: #125339; color: #fff; font-size: .875rem; line-height: 1.5; text-decoration: none; white-space: nowrap; }
+.policy-document-open:hover { background: #0d412c; color: #fff; }
+.policy-document-row a:focus-visible { outline: 3px solid #bd8d30; outline-offset: 3px; }
+@media(max-width:575px) { .policy-document-list { padding: 12px; } .policy-document-row { grid-template-columns: 34px minmax(0,1fr); gap: 10px; padding: 12px; } .policy-document-icon { width: 34px; height: 40px; font-size: 21px; } .policy-document-open { grid-column: 2; justify-self: start; } }

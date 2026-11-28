@@ -1,0 +1,15 @@
+.welfare-achievements-page { padding: 22px 0 34px; background: #f4f7f5; }
+.welfare-year-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 24px; }
+.welfare-year-links a { padding: 9px 15px; border: 1px solid #cbded1; border-radius: 7px; background: #fff; color: #125339; font-size: .9375rem; text-decoration: none; }
+.welfare-year-links a:hover { background: #edf5ef; }
+.welfare-report { margin-bottom: 28px; scroll-margin-top: 160px; }
+.welfare-report-heading { margin: 0 0 16px; padding: 15px 18px; border-radius: 9px; background: linear-gradient(135deg,var(--ccl-primary-dark),var(--ccl-green)); color: #fff; font-size: 1.2rem; line-height: 1.6; }
+.welfare-achievement-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; align-items: start; }
+.welfare-achievement-card { padding: 20px; border: 1px solid #dce5df; border-radius: 10px; background: #fff; }
+.welfare-achievement-card.is-wide { grid-column: 1 / -1; }
+.welfare-achievement-card h3 { margin: 0 0 12px; color: #125339; font-size: 1.0625rem; line-height: 1.5; }
+.welfare-achievement-card ul { display: grid; gap: 11px; margin: 0; padding-left: 20px; color: #46554b; }
+.welfare-achievement-card li { font-size: .9375rem; line-height: 1.75; overflow-wrap: anywhere; }
+.welfare-achievement-card li::marker { color: #176b4d; }
+.welfare-achievements-page a:focus-visible { outline: 3px solid #bd8d30; outline-offset: 3px; }
+@media(max-width:767px) { .welfare-achievement-grid { grid-template-columns: minmax(0,1fr); } .welfare-achievement-card { padding: 17px; } .welfare-report-heading { padding: 13px 15px; font-size: 1.0625rem; } }
