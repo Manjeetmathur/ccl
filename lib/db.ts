@@ -2,6 +2,7 @@ import { neon } from "@neondatabase/serverless";
 
 export interface DynamicNotice {
   id: number;
+  seq_no: number | null;
   title: string;
   category: string;
   notice_date: string;
@@ -30,6 +31,7 @@ export async function ensureNoticesTable() {
   await sql`
     CREATE TABLE IF NOT EXISTS notices (
       id SERIAL PRIMARY KEY,
+      seq_no INTEGER DEFAULT NULL,
       title TEXT NOT NULL,
       category TEXT NOT NULL DEFAULT 'Result Publish',
       notice_date TEXT NOT NULL,
@@ -42,6 +44,7 @@ export async function ensureNoticesTable() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `;
+  await sql`ALTER TABLE notices ADD COLUMN IF NOT EXISTS seq_no INTEGER DEFAULT NULL`;
   tableEnsured = true;
   return true;
 }
@@ -53,19 +56,19 @@ export async function listNotices(category?: string): Promise<DynamicNotice[]> {
 
   if (category && category !== "all") {
     const rows = await sql`
-      SELECT id, title, category, notice_date, reference_no, pdf_key, pdf_url, file_name, file_size, is_active, created_at
+      SELECT id, seq_no, title, category, notice_date, reference_no, pdf_key, pdf_url, file_name, file_size, is_active, created_at
       FROM notices
       WHERE is_active = TRUE AND category = ${category}
-      ORDER BY created_at DESC, id DESC
+      ORDER BY seq_no ASC NULLS LAST, created_at DESC, id DESC
     `;
     return rows as DynamicNotice[];
   }
 
   const rows = await sql`
-    SELECT id, title, category, notice_date, reference_no, pdf_key, pdf_url, file_name, file_size, is_active, created_at
+    SELECT id, seq_no, title, category, notice_date, reference_no, pdf_key, pdf_url, file_name, file_size, is_active, created_at
     FROM notices
     WHERE is_active = TRUE
-    ORDER BY created_at DESC, id DESC
+    ORDER BY seq_no ASC NULLS LAST, created_at DESC, id DESC
   `;
   return rows as DynamicNotice[];
 }
@@ -76,7 +79,7 @@ export async function getNoticeById(id: number): Promise<DynamicNotice | null> {
   await ensureNoticesTable();
 
   const rows = await sql`
-    SELECT id, title, category, notice_date, reference_no, pdf_key, pdf_url, file_name, file_size, is_active, created_at
+    SELECT id, seq_no, title, category, notice_date, reference_no, pdf_key, pdf_url, file_name, file_size, is_active, created_at
     FROM notices
     WHERE id = ${id} AND is_active = TRUE
     LIMIT 1
@@ -85,6 +88,7 @@ export async function getNoticeById(id: number): Promise<DynamicNotice | null> {
 }
 
 export async function createNotice(input: {
+  seqNo?: number | null;
   title: string;
   category: string;
   noticeDate: string;
@@ -101,8 +105,9 @@ export async function createNotice(input: {
   await ensureNoticesTable();
 
   const rows = await sql`
-    INSERT INTO notices (title, category, notice_date, reference_no, pdf_key, pdf_url, file_name, file_size)
+    INSERT INTO notices (seq_no, title, category, notice_date, reference_no, pdf_key, pdf_url, file_name, file_size)
     VALUES (
+      ${input.seqNo ?? null},
       ${input.title},
       ${input.category},
       ${input.noticeDate},
@@ -112,7 +117,7 @@ export async function createNotice(input: {
       ${input.fileName},
       ${input.fileSize}
     )
-    RETURNING id, title, category, notice_date, reference_no, pdf_key, pdf_url, file_name, file_size, is_active, created_at
+    RETURNING id, seq_no, title, category, notice_date, reference_no, pdf_key, pdf_url, file_name, file_size, is_active, created_at
   `;
   return rows[0] as DynamicNotice;
 }
@@ -120,6 +125,7 @@ export async function createNotice(input: {
 export async function updateNotice(
   id: number,
   input: {
+    seqNo?: number | null;
     title: string;
     category: string;
     noticeDate: string;
@@ -139,7 +145,8 @@ export async function updateNotice(
   if (input.pdfKey && input.pdfUrl && input.fileName) {
     const rows = await sql`
       UPDATE notices
-      SET title = ${input.title},
+      SET seq_no = ${input.seqNo ?? null},
+          title = ${input.title},
           category = ${input.category},
           notice_date = ${input.noticeDate},
           reference_no = ${input.referenceNo || ""},
@@ -148,19 +155,20 @@ export async function updateNotice(
           file_name = ${input.fileName},
           file_size = ${input.fileSize || 0}
       WHERE id = ${id}
-      RETURNING id, title, category, notice_date, reference_no, pdf_key, pdf_url, file_name, file_size, is_active, created_at
+      RETURNING id, seq_no, title, category, notice_date, reference_no, pdf_key, pdf_url, file_name, file_size, is_active, created_at
     `;
     return (rows[0] as DynamicNotice) || null;
   }
 
   const rows = await sql`
     UPDATE notices
-    SET title = ${input.title},
+    SET seq_no = ${input.seqNo ?? null},
+        title = ${input.title},
         category = ${input.category},
         notice_date = ${input.noticeDate},
         reference_no = ${input.referenceNo || ""}
     WHERE id = ${id}
-    RETURNING id, title, category, notice_date, reference_no, pdf_key, pdf_url, file_name, file_size, is_active, created_at
+    RETURNING id, seq_no, title, category, notice_date, reference_no, pdf_key, pdf_url, file_name, file_size, is_active, created_at
   `;
   return (rows[0] as DynamicNotice) || null;
 }
@@ -175,7 +183,7 @@ export async function deleteNotice(id: number): Promise<DynamicNotice | null> {
   const rows = await sql`
     DELETE FROM notices
     WHERE id = ${id}
-    RETURNING id, title, category, notice_date, reference_no, pdf_key, pdf_url, file_name, file_size, is_active, created_at
+    RETURNING id, seq_no, title, category, notice_date, reference_no, pdf_key, pdf_url, file_name, file_size, is_active, created_at
   `;
   return (rows[0] as DynamicNotice) || null;
 }

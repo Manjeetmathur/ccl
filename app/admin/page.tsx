@@ -11,6 +11,7 @@ interface EnvStatus {
 
 interface DynamicNotice {
   id: number;
+  seq_no: number | null;
   title: string;
   category: string;
   notice_date: string;
@@ -52,6 +53,7 @@ export default function AdminNoticesPage() {
 
   const [notices, setNotices] = useState<DynamicNotice[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [seqNo, setSeqNo] = useState("");
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("Result Publish");
   const [noticeDate, setNoticeDate] = useState(todayDdMmYyyy());
@@ -117,6 +119,7 @@ export default function AdminNoticesPage() {
 
   function startEdit(n: DynamicNotice) {
     setEditingId(n.id);
+    setSeqNo(n.seq_no ? String(n.seq_no) : "");
     setTitle(n.title);
     setCategory(n.category);
     setNoticeDate(n.notice_date);
@@ -130,6 +133,7 @@ export default function AdminNoticesPage() {
 
   function cancelEdit() {
     setEditingId(null);
+    setSeqNo("");
     setTitle("");
     setCategory("Result Publish");
     setNoticeDate(todayDdMmYyyy());
@@ -151,6 +155,7 @@ export default function AdminNoticesPage() {
     setSubmitBusy(true);
     try {
       const fd = new FormData();
+      if (seqNo.trim()) fd.append("seqNo", seqNo.trim());
       fd.append("title", title);
       fd.append("category", category);
       fd.append("noticeDate", noticeDate);
@@ -171,6 +176,7 @@ export default function AdminNoticesPage() {
             : `Published "${data.notice.title}" to NeonDB & AWS S3.`,
         });
         setEditingId(null);
+        setSeqNo("");
         setTitle("");
         setReferenceNo("");
         setFile(null);
@@ -318,19 +324,35 @@ export default function AdminNoticesPage() {
                 </div>
                 <div className="card-body p-4">
                   <form onSubmit={handlePublish}>
-                    <div className="mb-3">
-                      <label className="form-label fw-semibold">Category</label>
-                      <select
-                        className="form-select"
-                        value={category}
-                        onChange={(e) => setCategory(e.target.value)}
-                      >
-                        {CATEGORIES.map((c) => (
-                          <option key={c} value={c}>
-                            {c}
-                          </option>
-                        ))}
-                      </select>
+                    <div className="row g-2 mb-3">
+                      <div className="col-4">
+                        <label className="form-label fw-semibold">Sequence No.</label>
+                        <input
+                          type="number"
+                          min={1}
+                          className="form-control"
+                          value={seqNo}
+                          onChange={(e) => setSeqNo(e.target.value)}
+                          placeholder="e.g., 1"
+                        />
+                      </div>
+                      <div className="col-8">
+                        <label className="form-label fw-semibold">Category</label>
+                        <select
+                          className="form-select"
+                          value={category}
+                          onChange={(e) => setCategory(e.target.value)}
+                        >
+                          {CATEGORIES.map((c) => (
+                            <option key={c} value={c}>
+                              {c}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                    <div className="form-text mb-3" style={{ marginTop: "-10px" }}>
+                      If Sequence No. matches a static notice Sl No (e.g. 1, 2, 3), this notice replaces that static notice.
                     </div>
 
                     <div className="mb-3">
@@ -433,6 +455,7 @@ export default function AdminNoticesPage() {
                       <table className="table table-hover align-middle mb-0">
                         <thead className="table-light">
                           <tr>
+                            <th>Seq</th>
                             <th>Date</th>
                             <th>Category</th>
                             <th>Subject</th>
@@ -442,6 +465,9 @@ export default function AdminNoticesPage() {
                         <tbody>
                           {notices.map((n) => (
                             <tr key={n.id}>
+                              <td className="text-nowrap small fw-bold">
+                                {n.seq_no ? `#${n.seq_no}` : "—"}
+                              </td>
                               <td className="text-nowrap small">{n.notice_date}</td>
                               <td>
                                 <span className="badge bg-success-subtle text-success border border-success-subtle">

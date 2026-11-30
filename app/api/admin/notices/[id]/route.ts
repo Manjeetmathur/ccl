@@ -26,11 +26,18 @@ export async function PATCH(
     }
 
     const formData = await req.formData();
+    const seqNoRaw = String(formData.get("seqNo") || "").trim();
+    const seqNoParsed = seqNoRaw ? Number(seqNoRaw) : null;
+    const seqNo = seqNoParsed !== null && Number.isInteger(seqNoParsed) && seqNoParsed > 0 ? seqNoParsed : null;
     const title = String(formData.get("title") || "").trim();
     const category = String(formData.get("category") || existing.category).trim();
     const noticeDate = String(formData.get("noticeDate") || existing.notice_date).trim();
     const referenceNo = String(formData.get("referenceNo") || "").trim();
     const file = formData.get("file");
+
+    if (seqNoRaw && seqNo === null) {
+      return NextResponse.json({ error: "Sequence number must be a positive integer." }, { status: 400 });
+    }
 
     if (!title) {
       return NextResponse.json({ error: "Notice title/subject is required." }, { status: 400 });
@@ -63,6 +70,7 @@ export async function PATCH(
     }
 
     const updated = await updateNotice(noticeId, {
+      seqNo,
       title,
       category,
       noticeDate,

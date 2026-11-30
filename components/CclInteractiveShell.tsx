@@ -146,6 +146,7 @@ export default function CclInteractiveShell({
           if (cancelled || !data || !Array.isArray(data.notices) || data.notices.length === 0) return;
           const dynamicNotices = data.notices as Array<{
             id: number;
+            seq_no?: number | null;
             title: string;
             category: string;
             notice_date: string;
@@ -156,48 +157,64 @@ export default function CclInteractiveShell({
             const urlPageno = new URLSearchParams(window.location.search).get("pageno");
             const isFirstPage = !urlPageno || urlPageno === "1";
             const tbody = root.querySelector<HTMLElement>(".cn-page .cn-table tbody");
-            if (isFirstPage && tbody && !tbody.dataset.dynamicInjected) {
+            if (tbody && !tbody.dataset.dynamicInjected) {
               tbody.dataset.dynamicInjected = "1";
               const esc = (s: string) =>
                 s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-              // Prepend dynamic rows using the exact same markup/classes as static rows
-              const dynamicRowsHtml = dynamicNotices
-                .map(
-                  (n, idx) => `
-                  <tr data-dynamic-notice="true" data-notice-category="${esc(n.category)}">
-                    <td class="cn-sl-cell"><span class="cn-sl-number">${idx + 1}</span></td>
-                    <td class="cn-date-cell">
-                      <span class="cn-date-icon"><i class="fa fa-calendar-o"></i></span>
-                      <span class="cn-date-text">${esc(n.notice_date)}</span>
-                    </td>
-                    <td class="cn-subject-cell">
-                      <div class="cn-subject-content">
-                        <span class="cn-document-icon"><i class="fa fa-file-text-o"></i></span>
-                        <span class="cn-subject-text">${esc(n.title)}</span>
-                      </div>
-                    </td>
-                    <td class="cn-file-cell">
-                      <a href="/api/notices/${n.id}/pdf" target="_blank" rel="noopener noreferrer" class="cn-view-button">
-                        <i class="fa fa-file-pdf-o"></i> View Document
-                      </a>
-                    </td>
-                  </tr>`
-                )
-                .join("");
+              const buildRowHtml = (n: (typeof dynamicNotices)[number], slLabel: number) => `
+                <tr data-dynamic-notice="true" data-notice-category="${esc(n.category)}">
+                  <td class="cn-sl-cell"><span class="cn-sl-number">${slLabel}</span></td>
+                  <td class="cn-date-cell">
+                    <span class="cn-date-icon"><i class="fa fa-calendar-o"></i></span>
+                    <span class="cn-date-text">${esc(n.notice_date)}</span>
+                  </td>
+                  <td class="cn-subject-cell">
+                    <div class="cn-subject-content">
+                      <span class="cn-document-icon"><i class="fa fa-file-text-o"></i></span>
+                      <span class="cn-subject-text">${esc(n.title)}</span>
+                    </div>
+                  </td>
+                  <td class="cn-file-cell">
+                    <a href="/api/notices/${n.id}/pdf" target="_blank" rel="noopener noreferrer" class="cn-view-button">
+                      <i class="fa fa-file-pdf-o"></i> View Document
+                    </a>
+                  </td>
+                </tr>`;
 
-              tbody.insertAdjacentHTML("afterbegin", dynamicRowsHtml);
+              // 1. Replace static rows whose Sl No matches an admin notice's seq_no
+              const numberedNotices = dynamicNotices.filter((n) => typeof n.seq_no === "number" && n.seq_no > 0);
+              const unnumberedNotices = dynamicNotices.filter((n) => !n.seq_no || n.seq_no <= 0);
 
-              // Re-number all Sl No cells sequentially (1, 2, 3...)
-              tbody.querySelectorAll<HTMLElement>(".cn-sl-number").forEach((el, i) => {
-                el.textContent = String(i + 1);
-              });
+              for (const n of numberedNotices) {
+                const targetSl = String(n.seq_no);
+                const staticRows = Array.from(tbody.querySelectorAll<HTMLTableRowElement>("tr:not([data-dynamic-notice])"));
+                const matchRow = staticRows.find(
+                  (tr) => (tr.querySelector(".cn-sl-number")?.textContent || "").trim() === targetSl
+                );
+                if (matchRow) {
+                  matchRow.insertAdjacentHTML("beforebegin", buildRowHtml(n, n.seq_no!));
+                  matchRow.remove();
+                }
+              }
 
-              // Update Total Records counter if present
-              const statNum = root.querySelector<HTMLElement>(".cn-stat-number, .cn-total-count");
-              if (statNum) {
-                const baseCount = parseInt(statNum.textContent?.replace(/\D/g, "") || "0", 10);
-                if (baseCount > 0) statNum.textContent = String(baseCount + dynamicNotices.length);
+              // 2. Prepend unnumbered admin notices on page 1 only
+              if (isFirstPage && unnumberedNotices.length > 0) {
+                const prependedHtml = unnumberedNotices
+                  .map((n, idx) => buildRowHtml(n, idx + 1))
+                  .join("");
+                tbody.insertAdjacentHTML("afterbegin", prependedHtml);
+
+                // Re-number sequentially only when unnumbered rows were prepended
+                tbody.querySelectorAll<HTMLElement>(".cn-sl-number").forEach((el, i) => {
+                  el.textContent = String(i + 1);
+                });
+
+                const statNum = root.querySelector<HTMLElement>(".cn-stat-number, .cn-total-count");
+                if (statNum) {
+                  const baseCount = parseInt(statNum.textContent?.replace(/\D/g, "") || "0", 10);
+                  if (baseCount > 0) statNum.textContent = String(baseCount + unnumberedNotices.length);
+                }
               }
             }
           }
