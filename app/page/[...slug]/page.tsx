@@ -1,7 +1,16 @@
 import { notFound } from "next/navigation";
 import homeData from "@/data/home.json";
 import pagesData from "@/data/pages.json";
+import noticesPagesData from "@/data/notices_pages.json";
 import CclInteractiveShell from "@/components/CclInteractiveShell";
+
+interface NoticesPageSlice {
+  tbody: string;
+  pagination: string;
+  summary: string;
+}
+
+const noticesPagesMap = noticesPagesData as Record<string, NoticesPageSlice>;
 
 interface PageEntry {
   slug: string;
@@ -57,9 +66,29 @@ export default async function InternalPage({
 }) {
   const { slug } = await params;
   const sp = await searchParams;
-  const { entry } = resolveEntry(slug, sp);
+  const { baseSlug, entry } = resolveEntry(slug, sp);
   if (!entry) {
     notFound();
+  }
+
+  let pageHtml = entry.html;
+  const pagenoRaw = Array.isArray(sp.pageno) ? sp.pageno[0] : sp.pageno;
+  if (baseSlug === "infodesk/notices" && pagenoRaw && pagenoRaw !== "1") {
+    const slice = noticesPagesMap[pagenoRaw];
+    if (slice) {
+      pageHtml = pageHtml
+        .replace(/<tbody>[\s\S]*?<\/tbody>/i, `<tbody>${slice.tbody}</tbody>`)
+        .replace(/<ul class="cn-pagination">[\s\S]*?<\/ul>/i, slice.pagination);
+      const pno = Number(pagenoRaw);
+      if (Number.isFinite(pno) && pno > 1) {
+        const start = (pno - 1) * 10 + 1;
+        const end = Math.min(pno * 10, 2319);
+        pageHtml = pageHtml.replace(
+          /Showing\s*<strong>\s*1\s*<\/strong>\s*to\s*<strong>\s*10\s*<\/strong>/i,
+          `Showing <strong>${start}</strong> to <strong>${end}</strong>`
+        );
+      }
+    }
   }
 
   const { en, hi } = homeData as {
@@ -74,7 +103,7 @@ export default async function InternalPage({
   const linkTags = (entry.extraStylesheets || [])
     .map((href) => `<link rel="stylesheet" href="${href}" />`)
     .join("");
-  const mainContent = `${linkTags}${styleTag}<main id="main-content" class="${mainClass}">${entry.html}</main>`;
+  const mainContent = `${linkTags}${styleTag}<main id="main-content" class="${mainClass}">${pageHtml}</main>`;
 
   return (
     <CclInteractiveShell

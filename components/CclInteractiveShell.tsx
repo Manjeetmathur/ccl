@@ -153,8 +153,10 @@ export default function CclInteractiveShell({
           }>;
 
           if (isNoticesPage) {
+            const urlPageno = new URLSearchParams(window.location.search).get("pageno");
+            const isFirstPage = !urlPageno || urlPageno === "1";
             const tbody = root.querySelector<HTMLElement>(".cn-page .cn-table tbody");
-            if (tbody && !tbody.dataset.dynamicInjected) {
+            if (isFirstPage && tbody && !tbody.dataset.dynamicInjected) {
               tbody.dataset.dynamicInjected = "1";
               const esc = (s: string) =>
                 s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
